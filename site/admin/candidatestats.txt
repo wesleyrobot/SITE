@@ -1,0 +1,74 @@
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Users, UserCheck, Clock, TrendingUp } from 'lucide-react';
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function CandidateStats({ candidatos, isLoading }) {
+  const getStats = () => {
+    if (!candidatos.length) return { total: 0, novos: 0, aprovados: 0, emAnalise: 0 };
+
+    return {
+      total: candidatos.length,
+      novos: candidatos.filter(c => c.status === 'novo').length,
+      aprovados: candidatos.filter(c => c.status === 'aprovado').length,
+      emAnalise: candidatos.filter(c => c.status === 'em_analise').length
+    };
+  };
+
+  const stats = getStats();
+
+  const statCards = [
+    {
+      title: "Total de Candidatos",
+      value: stats.total,
+      icon: Users,
+      color: "bg-blue-500",
+      textColor: "text-blue-600"
+    },
+    {
+      title: "Novos Candidatos",
+      value: stats.novos,
+      icon: TrendingUp,
+      color: "bg-green-500",
+      textColor: "text-green-600"
+    },
+    {
+      title: "Em Análise",
+      value: stats.emAnalise,
+      icon: Clock,
+      color: "bg-yellow-500",
+      textColor: "text-yellow-600"
+    },
+    {
+      title: "Aprovados",
+      value: stats.aprovados,
+      icon: UserCheck,
+      color: "bg-purple-500",
+      textColor: "text-purple-600"
+    }
+  ];
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      {statCards.map((stat, index) => (
+        <Card key={index}>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-gray-600">
+              {stat.title}
+            </CardTitle>
+            <div className={`p-2 rounded-lg ${stat.color} bg-opacity-10`}>
+              <stat.icon className={`w-5 h-5 ${stat.textColor}`} />
+            </div>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <Skeleton className="h-8 w-16" />
+            ) : (
+              <div className="text-2xl font-bold">{stat.value}</div>
+            )}
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}

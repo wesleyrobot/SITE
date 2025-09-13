@@ -1,0 +1,12 @@
+import React from 'react';
+import HeroSection from '../components/home/HeroSection';
+import CandidateForm from '../components/home/CandidateForm';
+
+export default function Home() {
+  return (
+    <div className="min-h-screen">
+      <HeroSection />
+      <CandidateForm />
+    </div>
+  );
+}

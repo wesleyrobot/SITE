@@ -1,0 +1,104 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Briefcase, Star, Users, CheckCircle } from 'lucide-react';
+
+export default function HeroSection() {
+  return (
+    <div className="relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+      {/* Background decorations */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-blue-100 opacity-30 blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-indigo-100 opacity-30 blur-3xl" />
+      </div>
+
+      <div className="relative max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
+        <div className="text-center mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="flex items-center justify-center gap-2 mb-6"
+          >
+            <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center">
+              <Briefcase className="w-7 h-7 text-white" />
+            </div>
+            <h1 className="text-4xl lg:text-5xl font-bold text-gray-900">
+              Talent<span className="text-blue-600">Hub</span>
+            </h1>
+          </motion.div>
+
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="text-3xl lg:text-4xl font-bold text-gray-900 mb-6"
+          >
+            Conectamos <span className="text-blue-600">Talentos</span> às
+            <br />
+            <span className="text-indigo-600">Melhores Oportunidades</span>
+          </motion.h2>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="text-xl text-gray-600 max-w-2xl mx-auto mb-12"
+          >
+            Cadastre-se em nossa base de talentos e seja conectado automaticamente
+            com empresas que procuram profissionais como você.
+          </motion.p>
+
+          {/* Statistics */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-3xl mx-auto mb-16"
+          >
+            <div className="text-center">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users className="w-8 h-8 text-blue-600" />
+              </div>
+              <div className="text-3xl font-bold text-gray-900">500+</div>
+              <div className="text-gray-600">Candidatos Cadastrados</div>
+            </div>
+            <div className="text-center">
+              <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Briefcase className="w-8 h-8 text-indigo-600" />
+              </div>
+              <div className="text-3xl font-bold text-gray-900">50+</div>
+              <div className="text-gray-600">Empresas Parceiras</div>
+            </div>
+            <div className="text-center">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-8 h-8 text-green-600" />
+              </div>
+              <div className="text-3xl font-bold text-gray-900">95%</div>
+              <div className="text-gray-600">Taxa de Sucesso</div>
+            </div>
+          </motion.div>
+
+          {/* Benefits */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-4xl mx-auto"
+          >
+            {[
+              "Cadastro 100% Gratuito",
+              "Conexão Direta com RHs",
+              "Vagas Exclusivas",
+              "Acompanhamento Personalizado"
+            ].map((benefit, index) => (
+              <div key={index} className="flex items-center gap-3 bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
+                <span className="text-gray-700 font-medium">{benefit}</span>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+}

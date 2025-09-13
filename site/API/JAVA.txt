@@ -1,0 +1,27 @@
+// JavaScript Example: Reading Entities
+// Filterable fields: nome_completo, email, telefone, area_interesse, cidade, estado, curriculo_url, mensagem, status
+async function fetchCandidatoEntities() {
+    const response = await fetch(`https://app.base44.com/api/apps/68c56de58c5ab1b6d51c8a0e/entities/Candidato`, {
+        headers: {
+            'api_key': 'd087f226d54a41e4859de308773c6253', // or use await User.me() to get the API key
+            'Content-Type': 'application/json'
+        }
+    });
+    const data = await response.json();
+    console.log(data);
+}
+
+// JavaScript Example: Updating an Entity
+// Filterable fields: nome_completo, email, telefone, area_interesse, cidade, estado, curriculo_url, mensagem, status
+async function updateCandidatoEntity(entityId, updateData) {
+    const response = await fetch(`https://app.base44.com/api/apps/68c56de58c5ab1b6d51c8a0e/entities/Candidato/${entityId}`, {
+        method: 'PUT',
+        headers: {
+            'api_key': 'd087f226d54a41e4859de308773c6253', // or use await User.me() to get the API key
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updateData)
+    });
+    const data = await response.json();
+    console.log(data);
+}

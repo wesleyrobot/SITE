@@ -1,0 +1,341 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Upload, FileText, Loader2, AlertCircle } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Candidato } from "@/entities/Candidato";
+import { UploadFile, SendEmail } from "@/integrations/Core";
+import { useNavigate } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+
+const areaOptions = [
+  { value: "tecnologia", label: "Tecnologia" },
+  { value: "marketing", label: "Marketing" },
+  { value: "vendas", label: "Vendas" },
+  { value: "financeiro", label: "Financeiro" },
+  { value: "recursos_humanos", label: "Recursos Humanos" },
+  { value: "operacoes", label: "Operações" },
+  { value: "design", label: "Design" },
+  { value: "atendimento_cliente", label: "Atendimento ao Cliente" },
+  { value: "juridico", label: "Jurídico" },
+  { value: "outros", label: "Outros" }
+];
+
+const estadosBrasil = [
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", 
+  "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", 
+  "RS", "RO", "RR", "SC", "SP", "SE", "TO"
+];
+
+export default function CandidateForm() {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    nome_completo: '',
+    email: '',
+    telefone: '',
+    area_interesse: '',
+    cidade: '',
+    estado: '',
+    mensagem: ''
+  });
+  const [curriculo, setCurriculo] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    setError('');
+  };
+
+  const handleFileUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // Validar tipo de arquivo
+    if (file.type !== 'application/pdf') {
+      setError('Por favor, envie apenas arquivos PDF.');
+      return;
+    }
+
+    // Validar tamanho (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setError('O arquivo deve ter no máximo 5MB.');
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const { file_url } = await UploadFile({ file });
+      setCurriculo({ file, file_url });
+      setError('');
+    } catch (err) {
+      setError('Erro ao fazer upload do currículo. Tente novamente.');
+    }
+    setIsUploading(false);
+  };
+
+  const validateForm = () => {
+    const required = ['nome_completo', 'email', 'telefone', 'area_interesse', 'cidade', 'estado'];
+    for (let field of required) {
+      if (!formData[field]) {
+        setError('Por favor, preencha todos os campos obrigatórios.');
+        return false;
+      }
+    }
+
+    // Validar email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      setError('Por favor, insira um email válido.');
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) return;
+
+    setIsSubmitting(true);
+    try {
+      // Criar candidatura
+      const candidatoData = {
+        ...formData,
+        curriculo_url: curriculo?.file_url || null
+      };
+      
+      const novoCandidato = await Candidato.create(candidatoData);
+
+      // Enviar email para contratantes
+      try {
+        await SendEmail({
+          to: "contratantes@empresa.com", // Substitua pelo email real dos contratantes
+          subject: `Nova Candidatura - ${formData.nome_completo}`,
+          body: `
+            Nova candidatura recebida no TalentHub:
+            
+            Nome: ${formData.nome_completo}
+            Email: ${formData.email}
+            Telefone: ${formData.telefone}
+            Área de Interesse: ${areaOptions.find(a => a.value === formData.area_interesse)?.label}
+            Localização: ${formData.cidade}, ${formData.estado}
+            
+            ${formData.mensagem ? `Mensagem: ${formData.mensagem}` : ''}
+            
+            ${curriculo ? `Currículo: ${curriculo.file_url}` : 'Currículo não enviado'}
+            
+            Acesse o painel administrativo para mais detalhes.
+          `
+        });
+      } catch (emailError) {
+        console.log('Erro ao enviar email, mas candidatura foi salva:', emailError);
+      }
+
+      // Redirecionar para página de sucesso
+      navigate(createPageUrl("Success"));
+    } catch (err) {
+      setError('Erro ao enviar candidatura. Tente novamente.');
+    }
+    setIsSubmitting(false);
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-8">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
+        <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
+          <CardHeader className="text-center pb-6">
+            <CardTitle className="text-2xl font-bold text-gray-900 mb-2">
+              Cadastre-se Agora
+            </CardTitle>
+            <p className="text-gray-600">
+              Preencha o formulário abaixo e seja conectado com as melhores oportunidades
+            </p>
+          </CardHeader>
+          
+          <CardContent className="space-y-6">
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="nome_completo">Nome Completo *</Label>
+                  <Input
+                    id="nome_completo"
+                    value={formData.nome_completo}
+                    onChange={(e) => handleInputChange('nome_completo', e.target.value)}
+                    placeholder="Seu nome completo"
+                    className="h-12"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email *</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
+                    placeholder="seu@email.com"
+                    className="h-12"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="telefone">Telefone/WhatsApp *</Label>
+                  <Input
+                    id="telefone"
+                    value={formData.telefone}
+                    onChange={(e) => handleInputChange('telefone', e.target.value)}
+                    placeholder="(11) 99999-9999"
+                    className="h-12"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="area_interesse">Área de Interesse *</Label>
+                  <Select
+                    value={formData.area_interesse}
+                    onValueChange={(value) => handleInputChange('area_interesse', value)}
+                  >
+                    <SelectTrigger className="h-12">
+                      <SelectValue placeholder="Selecione uma área" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {areaOptions.map((area) => (
+                        <SelectItem key={area.value} value={area.value}>
+                          {area.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="cidade">Cidade *</Label>
+                  <Input
+                    id="cidade"
+                    value={formData.cidade}
+                    onChange={(e) => handleInputChange('cidade', e.target.value)}
+                    placeholder="Sua cidade"
+                    className="h-12"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="estado">Estado *</Label>
+                  <Select
+                    value={formData.estado}
+                    onValueChange={(value) => handleInputChange('estado', value)}
+                  >
+                    <SelectTrigger className="h-12">
+                      <SelectValue placeholder="Selecione o estado" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {estadosBrasil.map((estado) => (
+                        <SelectItem key={estado} value={estado}>
+                          {estado}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Upload de Currículo */}
+              <div className="space-y-2">
+                <Label htmlFor="curriculo">Currículo (PDF)</Label>
+                <div className="relative">
+                  <input
+                    type="file"
+                    id="curriculo"
+                    accept=".pdf"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                  <label
+                    htmlFor="curriculo"
+                    className={`flex items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
+                      curriculo 
+                        ? 'border-green-300 bg-green-50' 
+                        : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-blue-50'
+                    }`}
+                  >
+                    {isUploading ? (
+                      <div className="flex items-center gap-2 text-blue-600">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        Fazendo upload...
+                      </div>
+                    ) : curriculo ? (
+                      <div className="flex items-center gap-2 text-green-600">
+                        <FileText className="w-6 h-6" />
+                        <div className="text-center">
+                          <div className="font-medium">{curriculo.file.name}</div>
+                          <div className="text-sm">Clique para alterar</div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 text-gray-500">
+                        <Upload className="w-6 h-6" />
+                        <div className="text-center">
+                          <div className="font-medium">Clique para enviar seu currículo</div>
+                          <div className="text-sm">PDF até 5MB</div>
+                        </div>
+                      </div>
+                    )}
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="mensagem">Mensagem (Opcional)</Label>
+                <Textarea
+                  id="mensagem"
+                  value={formData.mensagem}
+                  onChange={(e) => handleInputChange('mensagem', e.target.value)}
+                  placeholder="Conte um pouco sobre você, suas experiências ou objetivos..."
+                  rows={4}
+                />
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 transform hover:scale-105"
+                disabled={isSubmitting || isUploading}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Enviando candidatura...
+                  </>
+                ) : (
+                  'Enviar Candidatura'
+                )}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </div>
+  );
+}

@@ -1,0 +1,147 @@
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { User, Mail, Phone, MapPin, Briefcase, Calendar, FileText, X } from 'lucide-react';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+
+const statusColors = {
+  novo: "bg-blue-100 text-blue-800",
+  em_analise: "bg-yellow-100 text-yellow-800",
+  aprovado: "bg-green-100 text-green-800",
+  rejeitado: "bg-red-100 text-red-800"
+};
+
+const statusLabels = {
+  novo: "Novo",
+  em_analise: "Em Análise",
+  aprovado: "Aprovado",
+  rejeitado: "Rejeitado"
+};
+
+const areaLabels = {
+  tecnologia: "Tecnologia",
+  marketing: "Marketing",
+  vendas: "Vendas",
+  financeiro: "Financeiro",
+  recursos_humanos: "Recursos Humanos",
+  operacoes: "Operações",
+  design: "Design",
+  atendimento_cliente: "Atendimento ao Cliente",
+  juridico: "Jurídico",
+  outros: "Outros"
+};
+
+export default function CandidateDetails({ candidate, onStatusUpdate, onClose }) {
+  if (!candidate) {
+    return (
+      <Card>
+        <CardContent className="p-8 text-center text-gray-500">
+          <User className="w-12 h-12 mx-auto mb-4 opacity-50" />
+          <p>Selecione um candidato para ver os detalhes</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="sticky top-4">
+      <CardHeader className="flex flex-row items-center justify-between">
+        <CardTitle className="text-lg">Detalhes do Candidato</CardTitle>
+        <Button variant="ghost" size="icon" onClick={onClose}>
+          <X className="w-4 h-4" />
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Informações básicas */}
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+              <User className="w-6 h-6 text-blue-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-lg">{candidate.nome_completo}</h3>
+              <Badge className={statusColors[candidate.status]}>
+                {statusLabels[candidate.status]}
+              </Badge>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Mail className="w-4 h-4 text-gray-400" />
+              <span className="text-sm">{candidate.email}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <Phone className="w-4 h-4 text-gray-400" />
+              <span className="text-sm">{candidate.telefone}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <MapPin className="w-4 h-4 text-gray-400" />
+              <span className="text-sm">{candidate.cidade}, {candidate.estado}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <Briefcase className="w-4 h-4 text-gray-400" />
+              <span className="text-sm">{areaLabels[candidate.area_interesse]}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <Calendar className="w-4 h-4 text-gray-400" />
+              <span className="text-sm">
+                {format(new Date(candidate.created_date), "dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Currículo */}
+        {candidate.curriculo_url && (
+          <div className="space-y-2">
+            <h4 className="font-medium flex items-center gap-2">
+              <FileText className="w-4 h-4" />
+              Currículo
+            </h4>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="w-full"
+              onClick={() => window.open(candidate.curriculo_url, '_blank')}
+            >
+              Visualizar Currículo
+            </Button>
+          </div>
+        )}
+
+        {/* Mensagem */}
+        {candidate.mensagem && (
+          <div className="space-y-2">
+            <h4 className="font-medium">Mensagem</h4>
+            <div className="p-3 bg-gray-50 rounded-lg text-sm">
+              {candidate.mensagem}
+            </div>
+          </div>
+        )}
+
+        {/* Alterar Status */}
+        <div className="space-y-2">
+          <h4 className="font-medium">Alterar Status</h4>
+          <Select
+            value={candidate.status}
+            onValueChange={(newStatus) => onStatusUpdate(candidate.id, newStatus)}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="novo">Novo</SelectItem>
+              <SelectItem value="em_analise">Em Análise</SelectItem>
+              <SelectItem value="aprovado">Aprovado</SelectItem>
+              <SelectItem value="rejeitado">Rejeitado</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
